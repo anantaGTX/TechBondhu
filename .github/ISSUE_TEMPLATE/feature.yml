@@ -1,0 +1,34 @@
+name: Feature request
+description: Propose a capability for TechBondhu users or the team.
+title: "[Feature] "
+labels: ["feature"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Who needs this and why?
+      description: Describe the problem and the expected outcome. Leave out private data.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Proposed behavior and scope
+      description: Include affected screens, APIs or data sources and any exclusions.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: List outcomes a reviewer can verify.
+      placeholder: |
+        - [ ] A shopper can filter processors by socket.
+        - [ ] Empty results offer a way to clear the filter.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Dependencies and references
+      description: Link related issues, designs or example products.

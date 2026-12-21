@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { processorPhotoResolver } from "@/features/catalog/photos";
 
 import {
   PcBuilderWorkbench,
@@ -22,6 +23,7 @@ type ProductSummary = {
   lowest_price: number | null;
   currency: string;
   offer_count: number;
+  ram_types?: string[];
   socket: string | null;
   tdp_w: number | null;
   core_count: number | null;
@@ -66,19 +68,20 @@ async function loadAllProducts(): Promise<ProductSummary[]> {
 async function loadProcessors(): Promise<ProcessorCatalogItem[]> {
   try {
     const products = await loadAllProducts();
+    const photo = await processorPhotoResolver();
     return products.map((product) => ({
       id: product.id,
       name: product.name,
       slug: product.slug,
       family: product.brand_name === "Intel" ? "Intel" : "AMD",
-      image: product.image_url ?? (
+      image: photo(product.slug, product.image_url) ?? (
         product.brand_name === "Intel"
           ? "/pc-builder/cpu-blue.webp"
           : "/pc-builder/cpu-orange.webp"
       ),
       price: product.lowest_price,
       currency: product.currency,
-      offerCount: product.offer_count,
+      offerCount: product.offers.filter((offer) => offer.stock === "in_stock").length,
       offers: product.offers,
       socket: product.socket ?? "Socket unknown",
       power: product.tdp_w === null ? "TDP unknown" : `${product.tdp_w}W`,
@@ -87,6 +90,7 @@ async function loadProcessors(): Promise<ProcessorCatalogItem[]> {
       baseClock: product.base_clock_ghz,
       boostClock: product.boost_clock_ghz,
       cache: product.l3_cache_mb,
+      memory: product.ram_types?.map((type) => type.toUpperCase()).join(" / "),
     }));
   } catch {
     return [];

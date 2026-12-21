@@ -1,7 +1,54 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
+
+
+class ProcessorFilters(BaseModel):
+    q: str = Field(default="", max_length=100)
+    page: int = Field(default=1, ge=1, le=1000000)
+    sort: Literal[
+        "recommended", "price_asc", "price_desc", "name", "cores", "boost"
+    ] = "recommended"
+    brand: list[str] = Field(default_factory=list)
+    series: list[str] = Field(default_factory=list)
+    socket: list[str] = Field(default_factory=list)
+    cores: list[int] = Field(default_factory=list)
+    threads: list[int] = Field(default_factory=list)
+    cache: list[float] = Field(default_factory=list)
+    memory: list[str] = Field(default_factory=list)
+    availability: list[Literal["In stock", "Out of stock"]] = Field(
+        default_factory=list
+    )
+    min_price: int | None = Field(None, ge=0)
+    max_price: int | None = Field(None, ge=0)
+    min_base: float | None = Field(None, ge=0)
+    min_boost: float | None = Field(None, ge=0)
+    max_tdp: float | None = Field(None, ge=0)
+
+
+class ProcessorCard(BaseModel):
+    slug: str
+    name: str
+    image_url: str | None
+    socket: str | None
+    cores: int | None
+    threads: int | None
+    boost: float | None
+    cache: float | None
+    tdp: float | None
+    price: float | None
+    price_date: datetime | None
+    availability: str | None
+    stores: int
+
+
+class ProcessorCatalog(BaseModel):
+    items: list[ProcessorCard]
+    total: int
+    facets: dict[str, dict[str, int]]
+    limits: dict[str, float | None]
 
 
 class MerchantOffer(BaseModel):
@@ -36,6 +83,7 @@ class ProductSummary(BaseModel):
     lowest_price: float | None = None
     currency: str = "BDT"
     offer_count: int = 0
+    ram_types: list[str] = Field(default_factory=list)
     socket: str | None = None
     tdp_w: float | None = None
     core_count: int | None = None
@@ -67,4 +115,3 @@ class ProductDetail(BaseModel):
     l3_cache_mb: float | None = None
     specification_source_url: str | None = None
     offers: list[MerchantOffer]
-

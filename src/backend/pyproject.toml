@@ -8,7 +8,10 @@ version = "0.1.0"
 description = "FastAPI backend for TechBondhu"
 requires-python = ">=3.12"
 dependencies = [
+    "beautifulsoup4>=4.13,<5",
+    "pillow>=11,<14",
     "fastapi>=0.115,<1.0",
+    "httpx>=0.28,<1.0",
     "pyjwt[crypto]>=2.10,<3.0",
     "pydantic-settings>=2.7,<3.0",
     "supabase>=2.15,<3.0",
@@ -17,7 +20,6 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "httpx>=0.28,<1.0",
     "mypy>=1.14,<2.0",
     "pytest>=8.3,<9.0",
     "pytest-cov>=6.0,<7.0",

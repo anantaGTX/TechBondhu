@@ -21,6 +21,8 @@ __pycache__/
 .venv/
 venv/
 htmlcov/
+*.review.html
+src/frontend/.processor-previews/
 
 # Editors and operating systems
 .idea/

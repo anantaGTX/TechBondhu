@@ -154,7 +154,9 @@
 .categoryIcon[src$="ps5-controller.png"] { filter: brightness(0) invert(1); transform: scale(1.35); transform-origin: left center; }
 .megaMenuGrid h2 { margin: 0 0 0.6rem; color: #fff; font-family: "Teko", sans-serif; font-size: 1.15rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .megaMenuGrid ul { display: grid; margin: 0; padding: 0; gap: 0.1rem; list-style: none; }
-.megaMenuGrid li button { width: 100%; padding: 0.32rem 0; border: 0; color: #fff; background: transparent; font-size: 0.74rem; font-weight: 500; text-align: left; transition: all 120ms ease; }
+.mobileProcessors { display: none; }
+.megaMenuGrid li a, .megaMenuGrid li button { display: block; text-decoration: none; width: 100%; padding: 0.32rem 0; border: 0; color: #fff; background: transparent; font-size: 0.74rem; font-weight: 500; text-align: left; transition: all 120ms ease; }
+.megaMenuGrid li a:hover { color: var(--landing-accent); transform: translateX(3px); }
 .megaMenuGrid li button:hover { color: #fff; background: rgba(255, 255, 255, .04); transform: translateX(3px); }
 
 .dealsButton span {
@@ -774,6 +776,8 @@
   .storesNav,
   .gamingNav { display: inline-flex !important; min-height: 2.15rem; padding: 0.45rem 0.72rem; font-size: 0.72rem; }
   .productsTrigger svg { display: none; }
+  .publicNav .productsMenu { display: none; }
+  .mobileProcessors { display: inline-flex; padding: .45rem .72rem; color: inherit; text-decoration: none; font-size: .72rem; font-weight: 600; text-transform: uppercase; }
   .megaMenu { display: none; }
   .navActions { grid-column: 2; grid-row: 1; }
   .locationButton { display: none; }

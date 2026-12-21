@@ -3,7 +3,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.schemas.common import Page
-from app.schemas.product import ProductDetail, ProductSummary
+from app.schemas.product import (
+    ProcessorCatalog,
+    ProcessorFilters,
+    ProductDetail,
+    ProductSummary,
+)
 from app.services.product_service import ProductService
 
 router = APIRouter()
@@ -32,6 +37,14 @@ def list_products(
     )
 
 
+@router.get("/catalog/processors")
+def processor_catalog(
+    service: ProductServiceDependency,
+    filters: Annotated[ProcessorFilters, Query()],
+) -> ProcessorCatalog:
+    return service.processors(filters)
+
+
 @router.get("/{slug}", response_model=ProductDetail)
 def get_product(slug: str, service: ProductServiceDependency) -> ProductDetail:
     product = service.get_product(slug)
@@ -41,4 +54,3 @@ def get_product(slug: str, service: ProductServiceDependency) -> ProductDetail:
             detail="Product was not found.",
         )
     return product
-

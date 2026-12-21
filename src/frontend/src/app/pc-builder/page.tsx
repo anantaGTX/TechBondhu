@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FiArrowRight, FiCheckCircle, FiCpu, FiShield, FiZap } from "react-icons/fi";
 
+import PcBuilderHeroVisual from "@/components/pc-builder/PcBuilderHeroVisual";
 import styles from "./pc-builder.module.css";
 
 export const metadata: Metadata = {
@@ -53,27 +54,7 @@ export default function PcBuilderIntroPage() {
           </div>
         </div>
 
-        <div className={styles.visual}>
-          <div className={styles.visualFrame}>
-            <video
-              className={styles.pcVideo}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              aria-label="Rotating white custom PC preview"
-            >
-              <source src="/pc-builder/pc.webm" type="video/webm" />
-            </video>
-            <div className={styles.scanLabel} aria-hidden="true">
-              <span>LIVE BUILD VIEW</span>
-              <strong>360°</strong>
-            </div>
-            <span className={styles.cornerA} aria-hidden="true" />
-            <span className={styles.cornerB} aria-hidden="true" />
-          </div>
-        </div>
+        <PcBuilderHeroVisual />
       </section>
 
       <footer className={styles.footer}>

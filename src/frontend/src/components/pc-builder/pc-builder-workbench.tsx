@@ -34,6 +34,7 @@ import {
 } from "react-icons/fi";
 
 import { apiRequest } from "@/lib/api/client";
+import { useProcessorPreview } from "./processor-preview";
 
 import styles from "./pc-builder-workbench.module.css";
 
@@ -67,6 +68,7 @@ export type ProcessorCatalogItem = {
   baseClock: number | null;
   boostClock: number | null;
   cache: number | null;
+  memory?: string;
 };
 
 type SortMode = "default" | "price-asc" | "price-desc";
@@ -182,6 +184,8 @@ export function PcBuilderWorkbench({
   const [filters, setFilters] = useState<SpecFilters>(emptyFilters);
   const [page, setPage] = useState(1);
   const listRef = useRef<HTMLDivElement>(null);
+  const preview = useProcessorPreview();
+  const detailsRequest = useRef(0);
 
   const selected = processors.find((processor) => processor.id === selectedId) ?? processors[0];
 
@@ -255,7 +259,10 @@ export function PcBuilderWorkbench({
     last_checked_at: null,
     price_history: [],
   })) ?? [];
-  const bestOffer = modalOffers[0];
+  const verifiedOffers = modalOffers.filter(
+    (offer) => offer.stock === "in_stock" || offer.stock === "out_of_stock",
+  );
+  const bestOffer = verifiedOffers.find((offer) => offer.stock === "in_stock");
   const historyPoints = details?.offers
     .flatMap((offer) => offer.price_history.map((point) => ({
       ...point,
@@ -288,6 +295,7 @@ export function PcBuilderWorkbench({
   }
 
   async function showProcessorDetails(processor: ProcessorCatalogItem) {
+    const requestId = ++detailsRequest.current;
     setSelectedId(processor.id);
     setInstalled(false);
     setDetailsOpen(true);
@@ -296,11 +304,12 @@ export function PcBuilderWorkbench({
     setFavorite(false);
     setDetailsLoading(true);
     try {
-      setDetails(await apiRequest<ProcessorDetail>(`/products/${processor.slug}`));
+      const response = await apiRequest<ProcessorDetail>(`/products/${processor.slug}`);
+      if (requestId === detailsRequest.current) setDetails(response);
     } catch {
-      setDetailsError(true);
+      if (requestId === detailsRequest.current) setDetailsError(true);
     } finally {
-      setDetailsLoading(false);
+      if (requestId === detailsRequest.current) setDetailsLoading(false);
     }
   }
 
@@ -338,7 +347,7 @@ export function PcBuilderWorkbench({
               </button>
             ))}
           </nav>
-          <div className={styles.totalBox}><span>Build total</span><strong>৳ {money.format(buildTotal)}</strong></div>
+          <div className={styles.totalBox}><span>Build total</span><strong>{installed && selected?.price == null ? "Unavailable" : `৳ ${money.format(buildTotal)}`}</strong></div>
           <button className={styles.saveButton} type="button" onClick={() => setSaved((value) => !value)}><FiSave /> {saved ? "Build saved" : "Save build"}</button>
         </aside>
 
@@ -445,11 +454,20 @@ export function PcBuilderWorkbench({
 
               <div className={styles.productList} ref={listRef}>
                 {pagedProcessors.map((processor) => (
-                  <button key={processor.id} type="button" className={`${styles.productCard} ${selectedId === processor.id ? styles.selectedCard : ""}`} onClick={() => void showProcessorDetails(processor)}>
+                  <button
+                    key={processor.id}
+                    type="button"
+                    className={`${styles.productCard} ${selectedId === processor.id ? styles.selectedCard : ""}`}
+                    {...preview.trigger(processor)}
+                    onClick={() => {
+                      preview.dismiss();
+                      void showProcessorDetails(processor);
+                    }}
+                  >
                     <img src={processor.image} alt={`${processor.name} product`} />
                     <span className={styles.productDetails}>
                       <strong>{processor.name}</strong>
-                      <small>{processor.offerCount} verified shop {processor.offerCount === 1 ? "offer" : "offers"}</small>
+                      <small>{processor.offerCount} in-stock {processor.offerCount === 1 ? "offer" : "offers"}</small>
                       <span className={styles.specLine}>{processor.socket} · {processor.power}</span>
                       {(processor.cores !== null || processor.boostClock !== null) && (
                         <span className={styles.specLine}>
@@ -500,6 +518,7 @@ export function PcBuilderWorkbench({
         </aside>
       </div>
 
+      {!detailsOpen && preview.panel}
       {detailsOpen && selected && (
         <div
           className={styles.detailBackdrop}
@@ -521,10 +540,10 @@ export function PcBuilderWorkbench({
             <div className={styles.detailLayout}>
               <aside className={styles.detailMedia}>
                 <div className={styles.detailImageFrame}>
-                  <img src={details?.image_url ?? selected.image} alt={`${selected.name} product`} />
+                  <img src={selected.image} alt={`${selected.name} product`} />
                 </div>
                 <div className={styles.detailThumbs} aria-label="Product media">
-                  <button type="button" className={styles.activeThumb}><img src={details?.image_url ?? selected.image} alt="Product front" /></button>
+                  <button type="button" className={styles.activeThumb}><img src={selected.image} alt="Product front" /></button>
                   <span>Official product media</span>
                 </div>
                 {details?.specification_source_url && (
@@ -543,22 +562,22 @@ export function PcBuilderWorkbench({
                 </div>
 
                 <div className={styles.bestPriceRow}>
-                  <div><span>Best price</span><strong>{bestOffer ? `৳ ${money.format(bestOffer.price)}` : "Unavailable"}</strong><small>{bestOffer ? ` via ${bestOffer.merchant_name}` : "No priced shop offer"}</small></div>
+                  <div><span>Best price</span><strong>{bestOffer ? `৳ ${money.format(bestOffer.price)}` : "Unavailable"}</strong><small>{bestOffer ? ` via ${bestOffer.merchant_name}` : "No confirmed in-stock offer"}</small></div>
                   <button type="button" onClick={() => setFavorite((value) => !value)} aria-pressed={favorite}><FiHeart /> {favorite ? "Favorited" : "Favorite"}</button>
                   {bestOffer && <a href={bestOffer.product_url} target="_blank" rel="noreferrer">Buy now <FiArrowRight /></a>}
                 </div>
 
                 <div className={styles.offerTable}>
                   <div className={styles.offerHead}><span>Merchant</span><span>Availability</span><span>Total</span><span /></div>
-                  {modalOffers.map((offer) => (
+                  {verifiedOffers.map((offer) => (
                     <div className={styles.offerRow} key={offer.id}>
                       <strong>{offer.merchant_name}</strong>
-                      <span className={offer.stock === "in_stock" ? styles.inStock : styles.unknownStock}>{offer.stock.replaceAll("_", " ")}</span>
+                      <span className={offer.stock === "in_stock" ? styles.inStock : styles.outOfStock}>{offer.stock === "in_stock" ? "In Stock" : "Out of Stock"}</span>
                       <b>৳ {money.format(offer.price)}</b>
-                      <a href={offer.product_url} target="_blank" rel="noreferrer">Buy</a>
+                      {offer.stock === "in_stock" && <a href={offer.product_url} target="_blank" rel="noreferrer">Buy</a>}
                     </div>
                   ))}
-                  {!detailsLoading && modalOffers.length === 0 && <div className={styles.offerEmpty}>No verified merchant offers yet.</div>}
+                  {!detailsLoading && verifiedOffers.length === 0 && <div className={styles.offerEmpty}>No shops have confirmed availability yet.</div>}
                   {detailsLoading && <div className={styles.offerEmpty}>Loading current offers…</div>}
                   {detailsError && <div className={styles.offerNotice}>Live details could not refresh; showing the latest catalog snapshot.</div>}
                 </div>

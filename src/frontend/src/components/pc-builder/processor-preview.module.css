@@ -1,0 +1,40 @@
+.preview {
+  position: fixed;
+  z-index: 45;
+  box-sizing: border-box;
+  width: min(310px, calc(100vw - 24px));
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #493139;
+  border-top: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 16px 52px #0009;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.head, .price, .preview dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.head { justify-content: flex-start; }
+.head img { width: 92px; height: 92px; object-fit: contain; background: white; border-radius: 4px; }
+.head strong { display: block; font: 700 17px/1.25 "Chakra Petch", sans-serif; }
+.preview small { display: block; margin-top: 8px; color: #aab1bd; font-size: 11px; }
+.preview .available { color: var(--success); }
+.available::before { content: "●"; margin-right: 6px; }
+.preview dl { margin: 14px 0; padding: 10px 0; border-block: 1px solid #30333c; }
+.preview dl div { padding: 3px 0; }
+.preview dt, .price span { color: #b0b5c1; }
+.preview dd { margin: 0; text-align: right; font: 500 12px/1.5 "JetBrains Mono", monospace; }
+.price strong { color: #ff6274; font-size: 16px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .preview { animation: appear 150ms ease-out; }
+  @keyframes appear { from { opacity: 0; transform: translateY(4px); } }
+}

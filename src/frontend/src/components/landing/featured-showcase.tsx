@@ -236,13 +236,16 @@ export function FeaturedShowcase() {
                       <img className={styles.categoryIcon} src={group.icon} alt="" />
                       <h2>{group.title}</h2>
                       <ul>
-                        {group.items.map((item) => <li key={item}><button type="button">{item}</button></li>)}
+                        {group.items.map((item) => <li key={item}>{item === "Processors"
+                          ? <Link href="/products/pc-components/processors">{item}</Link>
+                          : <button type="button">{item}</button>}</li>)}
                       </ul>
                     </section>
                   ))}
                 </div>
               </div>
             </div>
+            <Link className={styles.mobileProcessors} href="/products/pc-components/processors">Processors</Link>
             <button type="button">Compare</button>
             <button className={styles.dealsButton} type="button">
               <span aria-hidden="true" /> Offers

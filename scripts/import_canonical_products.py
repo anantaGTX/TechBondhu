@@ -57,6 +57,20 @@ def main() -> int:
     product_rows: list[Any] = [
         product.product_row(categories[product.category]) for product in products
     ]
+    # Keep approved local store photos when the specification manifest is refreshed.
+    for start in range(0, len(product_rows), 100):
+        batch = product_rows[start:start + 100]
+        existing = (
+            client.table("products")
+            .select("id,image_url")
+            .in_("id", [row["id"] for row in batch])
+            .like("image_url", "/products/cpu/store/%")
+            .execute().data
+        )
+        photos = {row["id"]: row["image_url"] for row in existing}
+        for row in batch:
+            if row["id"] in photos:
+                row["image_url"] = photos[row["id"]]
     client.table("products").upsert(
         product_rows,
         on_conflict="id",

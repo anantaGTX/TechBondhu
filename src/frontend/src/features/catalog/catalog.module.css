@@ -1,0 +1,138 @@
+.page {
+  --line: #292c34;
+  --quiet: #a4a9b5;
+  --panel: #121419;
+  min-height: 100vh;
+  padding-bottom: 60px;
+  font-size: 14px;
+  color: #f5f6f9;
+  background: #0c0d10;
+}
+.page a { text-decoration: none; color: inherit; }
+.page :is(button,input,select) { font: inherit; color: inherit; }
+.page button { background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items:center; justify-content:center; gap:6px; }
+.page button:disabled { opacity: .4; cursor: default; }
+.page :focus-visible { outline: 2px solid #ff5369; outline-offset: 3px; }
+.wrap { width: min(1380px, 92%); margin-inline: auto; }
+.header { background: #101115; border-bottom: 1px solid var(--line); }
+.header nav, .crumb, .heading, .toolbar, .views, .price, .pages, .chips, .filterTitle, .search, .inputs, .inputs label, .option, .filters summary {
+  display: flex; align-items: center; gap: 10px;
+}
+.header nav { height: 70px; gap: 42px; font-weight: 600; }
+.logo { font: italic 700 24px/1 "Chakra Petch",sans-serif; letter-spacing:-1px; }
+.logo::before { content:""; display:inline-block; width:7px; height:18px; transform:skew(-14deg); margin-right:8px; background:var(--accent); }
+.active { border-bottom:2px solid var(--accent); line-height:68px; }
+.builder { margin-left:auto; display:flex; gap:9px; align-items:center; background:#e21431; padding:11px 17px; border-radius:6px; }
+.builder:hover { background:var(--accent); }
+.crumb { padding:26px 0 22px; font-size:12px; color:var(--quiet); }
+.crumb span, .crumb a:hover { color:white; }
+.heading { justify-content: space-between; margin-bottom:30px; }
+.heading h1 { font:700 clamp(32px,3.6vw,50px)/1.12 "Chakra Petch",sans-serif; letter-spacing:-1.5px; margin:0; }
+.heading p { color:var(--quiet); margin:7px 0 0; }
+.search { border:1px solid #353943; border-radius:7px; height:46px; padding:0 15px; width:min(36%,420px); background:#15171d; color:var(--quiet); }
+.search:focus-within { border-color:var(--accent); }
+.search input { background:transparent; border:0; min-width:0; flex:1; color:white; }
+.search input:focus-visible { outline:0; }
+.search svg { font-size:18px; }
+.layout { display:grid; grid-template-columns: 244px minmax(0,1fr); align-items:start; gap:28px; }
+.sidebar { position:sticky; top:14px; max-height:calc(100dvh - 28px); overflow:auto; scrollbar-width:thin; scrollbar-color:#383b43 transparent; }
+.filters { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:0 18px; }
+.filterTitle { height:54px; }
+.filterTitle strong { font-size:17px; margin-right:auto; }
+.filterTitle button, .chips button:last-child, .empty :is(button,a) { color:#ff5a70; font-size:13px; }
+.filters details { border-top:1px solid var(--line); }
+.filters details[open] { padding-bottom:16px; }
+.filters summary { padding:17px 0; justify-content:space-between; cursor:pointer; font-weight:600; list-style:none; }
+.filters summary::-webkit-details-marker { display:none; }
+.filters details[open] summary svg { transform: rotate(180deg); }
+.option { min-height:30px; cursor:pointer; color:#d2d5dc; font-size:13px; }
+.option span { margin-left:auto; font-size:12px; color:var(--quiet); }
+.option input { width:16px; height:16px; margin:0; accent-color:var(--accent); }
+.option:has(input:disabled) { opacity:.55; cursor:default; }
+.range { width:100%; accent-color:var(--accent); }
+.slider { height:4px; border-radius:4px; margin:9px 6px 20px; position:relative; background:#393c45; }
+.slider i { position:absolute; height:100%; background:var(--accent); }
+.slider input { width:calc(100% + 12px); position:absolute; left:-6px; margin:0; top:-8px; height:20px; background:none; pointer-events:none; appearance:none; }
+.slider input::-webkit-slider-thumb { appearance:none; background:#fff; border:3px solid var(--accent); border-radius:50%; height:15px; width:15px; pointer-events:auto; cursor:grab; }
+.slider input::-moz-range-thumb { background:white; border:3px solid var(--accent); border-radius:50%; pointer-events:auto; cursor:grab; }
+.inputs label { min-width:0; flex:1; gap:5px; border:1px solid #333640; border-radius:5px; padding:8px; color:var(--quiet); background:#0e1014; }
+.inputs input { width:100%; min-width:0; border:0; background:none; font-size:13px; color:white; appearance:textfield; }
+.inputs input::-webkit-inner-spin-button { appearance:none; }
+.results { min-width:0; scroll-margin-top:12px; }
+.toolbar { margin-bottom:16px; }
+.toolbar > span { margin-right:auto; font-weight:600; }
+.toolbar select, .views, .pages button, .toolbar .mobile { border:1px solid var(--line); border-radius:6px; background:var(--panel); height:38px; }
+.toolbar select { padding-inline:10px; font-size:13px; cursor:pointer; }
+.views { padding:3px; gap:2px; }
+.views button { width:32px; height:30px; color:var(--quiet); border-radius:4px; font-size:17px; }
+.views [aria-pressed=true] { color:white; background:#363942; }
+.chips { flex-wrap:wrap; margin:0 0 16px; }
+.chips button:not(:last-child) { padding:6px 10px; background:#26161c; border:1px solid #652232; font-size:12px; border-radius:6px; }
+.grid, .list { display:grid; gap:18px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.list { grid-template-columns:minmax(0,1fr); }
+.card, .skeleton { background:var(--panel); border-radius:10px; border:1px solid var(--line); overflow:hidden; transition:border-color .18s; }
+.card:hover { border-color:#6e3742; }
+.photo { height:clamp(174px,15vw,222px); display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr); place-items:center; background:white; color:#464a55; overflow:hidden; }
+.photo img { width:100%; height:100%; min-height:0; object-fit:contain; transition:transform .22s ease; }
+.photo svg { font-size:48px; }
+.card:hover img { transform:scale(1.04); }
+.info { padding:17px; }
+.info h2 { margin:8px 0; font:700 19px/1.25 "Chakra Petch",sans-serif; letter-spacing:-.35px; }
+.info p { font-size:12px; margin:0; color:#b6bbc6; }
+.stock,.unavailable { display:inline-flex; align-items:center; gap:6px; color:#75dca2; font-size:11px; font-weight:600; }
+.stock::before,.unavailable::before { content:""; border-radius:50%; width:6px; height:6px; background:currentColor; }
+.unavailable { color:#edb87a; }
+.price { margin-top:16px; padding-top:13px; justify-content:space-between; border-top:1px solid var(--line); }
+.price strong { font:700 21px/1.2 "Chakra Petch",sans-serif; color:#ff5067; }
+.price span { color:#c5c8d0; font-size:12px; }
+.info small { display:block; margin-top:5px; color:var(--quiet); font-size:11px; }
+.list .card { display:grid; grid-template-columns: 24% 1fr; }
+.list .photo { height:100%; min-height:150px; position:relative; }
+.list img { position:absolute; }
+.pages { justify-content:center; margin-top:28px; gap:6px; }
+.pages button { width:38px; }
+.pages [aria-current], .pages button:hover:not(:disabled) { background:#d91430; border-color:transparent; }
+.empty { text-align:center; padding:75px 12px; color:var(--quiet); }
+.empty svg { font-size:40px; }
+.empty h2 { color:white; }
+.skeleton { height:358px; background:linear-gradient(105deg,#15171d 35%,#22262f 50%,#15171d 65%); background-size:250% 100%; }
+@media(prefers-reduced-motion:no-preference) { .skeleton { animation: load 1.4s linear infinite; } }
+@keyframes load { to { background-position:-250% 0; } }
+.toolbar .mobile { display:none; }
+.drawer { background:var(--panel); padding:0; border:0; color:inherit; margin:0; width:min(92vw,370px); max-height:100dvh; height:100dvh; }
+.drawer::backdrop { background:#000a; }
+.drawer .apply { position:sticky; bottom:0; width:100%; padding:16px; font-weight:600; background:#d91430; }
+.drawer .filters { border:0; }
+@media(max-width:1160px) {
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .layout { grid-template-columns:215px minmax(0,1fr); gap:16px; }
+}
+@media(max-width:850px) {
+  .layout { display:block; }
+  .sidebar { display:none; }
+  .toolbar .mobile { display:inline-flex; padding:0 10px; font-size:13px; }
+  .heading { align-items:stretch; flex-direction:column; gap:16px; margin-bottom:16px; }
+  .search { width:100%; }
+  .header nav { gap:20px; }
+}
+@media(max-width:600px) {
+  .header nav { height:58px; }
+  .header .active { display:none; }
+  .logo { font-size:19px; }
+  .builder { font-size:12px; padding:10px; }
+  .crumb { font-size:11px; gap:6px; padding:20px 0 16px; }
+  .heading p { font-size:12px; }
+  .toolbar { flex-wrap:wrap; gap:8px; }
+  .toolbar > span { width:100%; font-size:13px; }
+  .toolbar select { flex:1; width:0; min-width:0; padding-inline:4px; font-size:12px; }
+  .grid { gap:10px; }
+  .info { padding:11px; }
+  .info h2 { font-size:15px; min-height:38px; }
+  .info p { font-size:11px; line-height:1.55; min-height:34px; }
+  .price { gap:4px; margin-top:10px; padding-top:10px; flex-wrap:wrap; }
+  .price strong { font-size:16px; }
+  .price span,.info small { font-size:10px; }
+  .photo { height:35vw; }
+  .list .card { grid-template-columns:32% 1fr; }
+  .list .info h2, .list .info p { min-height:0; }
+}

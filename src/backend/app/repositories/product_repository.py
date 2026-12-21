@@ -6,6 +6,14 @@ from app.integrations.supabase import get_service_role_client
 
 
 class ProductRepository:
+    def processors(self, filters: dict[str, Any]) -> Any:
+        return (
+            get_service_role_client()
+            .rpc("processor_catalog", {"filters": filters})
+            .execute()
+            .data
+        )
+
     def list_products(
         self,
         *,
@@ -22,9 +30,9 @@ class ProductRepository:
                 "id,name,slug,model_number,image_url,brand:brands(name),"
                 "category:categories!inner(name,slug),"
                 "cpu_specs(tdp_w,core_count,thread_count,base_clock_ghz,"
-                "boost_clock_ghz,l3_cache_mb,socket:cpu_sockets(name)),"
+                "boost_clock_ghz,l3_cache_mb,ram_types,socket:cpu_sockets(name)),"
                 "offers:merchant_listings("
-                "id,title,product_url,price,currency,stock,last_checked_at,"
+                "id,title,product_url,price,currency,stock,last_checked_at,stock_checked_at,"
                 "is_active,merchant:merchants!inner(name,slug,logo_url))",
                 count=CountMethod.exact,
             )
@@ -51,7 +59,7 @@ class ProductRepository:
                 "source_url,"
                 "socket:cpu_sockets(name)),"
                 "offers:merchant_listings("
-                "id,title,product_url,price,currency,stock,last_checked_at,"
+                "id,title,product_url,price,currency,stock,last_checked_at,stock_checked_at,"
                 "is_active,merchant:merchants!inner(name,slug,logo_url),"
                 "price_history(price,currency,captured_at))"
             )

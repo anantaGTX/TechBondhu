@@ -1,0 +1,37 @@
+name: Bug report
+description: Report unexpected behavior in TechBondhu.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Do not post passwords, tokens, customer data or security vulnerabilities here.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment and affected page or service
+      placeholder: Windows 11, Chrome, local Supabase, /pc-builder/build
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Select ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include redacted screenshots or logs if helpful.
+    validations:
+      required: true

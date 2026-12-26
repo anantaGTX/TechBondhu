@@ -1,0 +1,21 @@
+.viewport { display:grid; grid-template-rows:auto minmax(0,1fr) auto; min-height:0; min-width:0; container-type:inline-size; background:radial-gradient(ellipse at 50% 44%,#33394599,transparent 70%); }
+.caption,.controls,.colors { display:flex;align-items:center; }
+.caption { justify-content:space-between; padding:6px 24px; }
+.caption strong { font:700 21px "Chakra Petch",sans-serif; letter-spacing:.04em; text-transform:uppercase; }
+.caption span,.hint { display:block; color:#adb2bc; font:500 11px/1.5 "Inter",sans-serif; }
+.hint { text-align:center; margin:4px 0; }
+.scene { position:relative; min-height:0; }
+.scene::before { content:"";position:absolute; inset:80% 10% 0; background:radial-gradient(ellipse,#000b,transparent 68%); }
+.scene canvas,.scene img { position:absolute; width:100%;height:100%; inset:0; object-fit:contain; }
+.scene canvas { cursor:grab; }
+.scene canvas:active { cursor:grabbing; }
+.colors { gap:12px; }
+.colors button { width:24px; height:24px; border:2px solid #14161a; background:#f1f3f7; border-radius:50%; outline:1px solid #5f6877; cursor:pointer; }
+.colors button:last-child { background:#232733; }
+.colors button[aria-pressed=true] { outline:2px solid var(--accent); }
+.controls { gap:6px; padding:4px 6px 12px; justify-content:center; container-type:inline-size; }
+.controls button { background:#15181e; border:1px solid #343943; border-radius:5px; color:#e6e9ed; display:flex; align-items:center; justify-content:center; height:38px; min-width:38px; padding:0 10px; gap:6px; font:600 12px "Chakra Petch",sans-serif; cursor:pointer; }
+.controls svg { width:16px;height:16px; }
+.controls button:is(:hover,[aria-pressed=true]) { background:#37171f; border-color:#ff3650; }
+.controls button:focus-visible,.colors button:focus-visible,.scene canvas:focus-visible { outline:2px solid white; outline-offset:2px; }
+@container (max-width:465px) { .controls button span { display:none; } .caption { padding:4px 16px; } }

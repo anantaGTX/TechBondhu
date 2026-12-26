@@ -30,10 +30,10 @@ import {
   FiWind,
   FiX,
   FiZap,
-  FiZoomIn,
 } from "react-icons/fi";
 
 import { apiRequest } from "@/lib/api/client";
+import PhantomPreview from "./phantom-preview";
 import { useProcessorPreview } from "./processor-preview";
 
 import styles from "./pc-builder-workbench.module.css";
@@ -176,8 +176,6 @@ export function PcBuilderWorkbench({
   const [selectedId, setSelectedId] = useState(initial?.id ?? processors[0]?.id ?? "");
   const [installed, setInstalled] = useState(Boolean(initial));
   const [saved, setSaved] = useState(false);
-  const [exploded, setExploded] = useState(false);
-  const [zoomed, setZoomed] = useState(false);
   const [search, setSearch] = useState("");
   const [family, setFamily] = useState<"All" | "AMD" | "Intel">("All");
   const [mobileSteps, setMobileSteps] = useState(false);
@@ -297,9 +295,9 @@ export function PcBuilderWorkbench({
     if (!selected) return;
     setInstalled(true);
   }
-    if (installed && processor.id !== selectedId && !window.confirm("Replace the installed processor?")) return;
 
   async function showProcessorDetails(processor: ProcessorCatalogItem) {
+    if (installed && processor.id !== selectedId && !window.confirm("Replace the installed processor?")) return;
     const requestId = ++detailsRequest.current;
     setSelectedId(processor.id);
     if (processor.id !== selectedId) setInstalled(false);
@@ -360,32 +358,17 @@ export function PcBuilderWorkbench({
           <div className={styles.diagnostics}>
             <div><FiCpu /><span>CPU socket<small>{installed && selected ? selected.socket : "Not selected"}</small></span></div>
             <div><FiGrid /><span>Motherboard form factor<small>Not selected</small></span></div>
-            <div><FiMaximize2 /><span>GPU clearance<small>Checking…</small></span></div>
+            <div><FiMaximize2 /><span>GPU clearance<small>No case selected</small></span></div>
             <div><FiZap /><span>Power draw<small>{installed && selected ? selected.power : "0W estimated"}</small></span></div>
           </div>
 
-          <div className={`${styles.caseViewport} ${zoomed ? styles.zoomed : ""} ${exploded ? styles.exploded : ""}`}>
-            <video autoPlay loop muted playsInline preload="metadata" aria-label="Rotating white PC case">
-              <source src="/pc-builder/pc.webm" type="video/webm" />
-            </video>
-              {requested && !initial && <p role="status">This processor is unavailable. Choose another below.</p>}
-            <div className={styles.measurementX} aria-hidden="true">450 mm</div>
-            <div className={styles.measurementY} aria-hidden="true">465 mm</div>
-            <div className={`${styles.cpuTarget} ${installed ? styles.cpuInstalled : ""}`} aria-hidden="true">
-              <FiCpu /> <span>{installed ? "CPU INSTALLED" : "CPU SLOT"}</span>
-            </div>
-          </div>
-
-          <div className={styles.stageControls}>
-            <button type="button" className={exploded ? styles.controlActive : ""} onClick={() => setExploded((value) => !value)} aria-pressed={exploded}><FiLayers /> Exploded view</button>
-            <button type="button" onClick={() => setZoomed(false)}><FiRotateCw /> Rotate</button>
-            <button type="button" className={zoomed ? styles.controlActive : ""} onClick={() => setZoomed((value) => !value)} aria-pressed={zoomed}><FiZoomIn /> Zoom</button>
-          </div>
+          <PhantomPreview />
         </section>
 
         <aside className={styles.catalog}>
           {activeStep === 0 ? (
             <>
+              {requested && !initial && <p role="status">This processor is unavailable. Choose another below.</p>}
               <div className={styles.catalogTitle}><h2>Select processor</h2><span>1/8</span></div>
               <label className={styles.searchBox}><FiSearch /><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Search processors" aria-label="Search processors" /></label>
               <div className={styles.filters} aria-label="Processor family">
@@ -618,7 +601,7 @@ export function PcBuilderWorkbench({
       )}
 
       <footer className={styles.buildFooter}>
-        <div className={styles.buildIdentity}><img src="/auth/pc/build-stage-5-complete.png" alt="White PC build thumbnail" /><span><strong>TechBondhu PC Build</strong><small>{saved ? "Saved build" : "Custom build · Not saved"}</small></span></div>
+        <div className={styles.buildIdentity}><img src="/pc-builder/phantom.webp" alt="Phantom preview" /><span><strong>TechBondhu PC Build</strong><small>{saved ? "Saved build" : "Custom build · Not saved"}</small></span></div>
         <div className={styles.progressDots} aria-label={`${progress} of 8 components installed`}>
           {steps.map((step, index) => <span key={step.name} className={index === 0 && installed ? styles.doneDot : activeStep === index ? styles.currentDot : ""}>{String(index + 1).padStart(2, "0")}</span>)}
         </div>

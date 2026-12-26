@@ -166,13 +166,15 @@ const steps: Step[] = [
 const money = new Intl.NumberFormat("en-BD");
 
 export function PcBuilderWorkbench({
-  processors,
+  processors, initial, requested,
 }: {
+  initial?: ProcessorCatalogItem;
+  requested?: boolean;
   processors: ProcessorCatalogItem[];
 }) {
   const [activeStep, setActiveStep] = useState(0);
-  const [selectedId, setSelectedId] = useState(processors[0]?.id ?? "");
-  const [installed, setInstalled] = useState(false);
+  const [selectedId, setSelectedId] = useState(initial?.id ?? processors[0]?.id ?? "");
+  const [installed, setInstalled] = useState(Boolean(initial));
   const [saved, setSaved] = useState(false);
   const [exploded, setExploded] = useState(false);
   const [zoomed, setZoomed] = useState(false);
@@ -295,11 +297,12 @@ export function PcBuilderWorkbench({
     if (!selected) return;
     setInstalled(true);
   }
+    if (installed && processor.id !== selectedId && !window.confirm("Replace the installed processor?")) return;
 
   async function showProcessorDetails(processor: ProcessorCatalogItem) {
     const requestId = ++detailsRequest.current;
     setSelectedId(processor.id);
-    setInstalled(false);
+    if (processor.id !== selectedId) setInstalled(false);
     setDetailsOpen(true);
     setDetails(null);
     setDetailsError(false);
@@ -365,6 +368,7 @@ export function PcBuilderWorkbench({
             <video autoPlay loop muted playsInline preload="metadata" aria-label="Rotating white PC case">
               <source src="/pc-builder/pc.webm" type="video/webm" />
             </video>
+              {requested && !initial && <p role="status">This processor is unavailable. Choose another below.</p>}
             <div className={styles.measurementX} aria-hidden="true">450 mm</div>
             <div className={styles.measurementY} aria-hidden="true">465 mm</div>
             <div className={`${styles.cpuTarget} ${installed ? styles.cpuInstalled : ""}`} aria-hidden="true">

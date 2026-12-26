@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { FiChevronLeft, FiChevronRight, FiCpu, FiGrid, FiList, FiSearch, FiSliders, FiX } from "react-icons/fi";
@@ -23,7 +24,7 @@ function ProductCard({item}: {item:Item}) {
     item.cores && item.threads ? item.cores+"C / "+item.threads+"T" : null,
     item.boost ? item.boost+" GHz boost" : null, item.socket,
   ].filter(Boolean);
-  return <article className={s.card}>
+  return <Link className={s.card} href={`/products/${item.slug}`} prefetch={false}>
     <div className={s.photo}>
       {item.image_url && !failed ? <img src={item.image_url} alt={item.name} loading="lazy" onError={()=>setFailed(true)} /> : <FiCpu />}
     </div>
@@ -37,7 +38,7 @@ function ProductCard({item}: {item:Item}) {
       </div>
       {item.price_date && <small>Price checked {new Date(item.price_date).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Dhaka"})}</small>}
     </div>
-  </article>;
+  </Link>;
 }
 
 export function Skeleton() {

@@ -1,0 +1,63 @@
+.detail { --pad:clamp(16px,1.8vw,28px); line-height:1.5; }
+.hero, .columns { display:grid; gap:20px; align-items:start; }
+.hero { grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(300px,1fr); align-items:stretch; }
+.columns { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); margin-top:24px; }
+.photo { background:#fff; display:grid; place-items:center; border-radius:12px; overflow:hidden; color:#444; font-size:54px; position:relative; min-height:300px; }
+.photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.summary { display:flex; flex-direction:column; justify-content:center; padding:14px 1vw; }
+.kicker { color:#ff6276; font:600 12px "JetBrains Mono",monospace; letter-spacing:1.6px; text-transform:uppercase; }
+.detail h1, .detail h2, .money, .stats strong { font-family:"Chakra Petch",sans-serif; line-height:1.12; }
+.detail h1 { font-size:clamp(32px,3vw,46px); letter-spacing:-1.4px; margin:10px 0 0; }
+.detail h2 { display:flex; align-items:center; gap:10px; font-size:22px; margin:0 0 14px; }
+.detail h2 svg { color:#ff5369; }
+.detail h2 span { color:var(--quiet); font:500 14px "JetBrains Mono",monospace; }
+.stats { display:flex; justify-content:space-between; border-block:1px solid var(--line); padding:18px 0; margin:22px 0; gap:6px; }
+.stats strong { font-size:clamp(16px,1.5vw,22px); }
+.detail small { color:var(--quiet); display:block; font-size:12px; margin-top:4px; }
+.line, .actions, .actions a, .jump, .offer a { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.money { font-size:32px; }
+.green,.gold,.red { font-size:12px; font-weight:600; }
+.green { color:#64e4af; }
+.gold { color:#efc678; }
+.red { color:#ff8998; }
+.actions { margin-top:22px; }
+.actions a,.offer a { border:1px solid #393c45; border-radius:7px; font-weight:600; font-size:13px; padding:12px; justify-content:center; }
+.actions a { flex:auto; }
+.actions a:first-child { background:#db1633; border-color:transparent; }
+.actions a:hover,.offer a:hover { background:#ae1029; }
+.panel,.compare { border-radius:12px; padding:var(--pad); background:var(--panel); border:1px solid var(--line); min-width:0; scroll-margin-top:20px; }
+.compare label { color:var(--quiet); font-size:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; margin:20px 0 12px; }
+.compare input,.compare select { border-radius:6px; border:1px solid #393c45; padding:10px; background:#0d0f13; width:100%; }
+.compare label input { width:46%; color:white; font-size:15px; }
+.compare select { font-size:13px; }
+.pick { display:grid; align-items:center; grid-template-columns:62px 1fr auto; gap:12px; margin:18px 0 12px; }
+.pick:hover strong { text-decoration:underline; }
+.pick .photo { min-height:62px; border-radius:6px; font-size:24px; }
+.detail .jump { color:#ff7285; font-weight:600; margin-top:16px; font-size:13px; gap:6px; width:fit-content; }
+.jump:hover { text-decoration:underline; }
+.panel table { width:100%; border-collapse:collapse; text-align:left; font-size:13px; table-layout:fixed; }
+.panel td,.panel th { padding:12px 6px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.panel tbody th,.panel thead th:first-child { font-weight:400; color:var(--quiet); }
+.panel tr > :nth-child(2) { background:#1b1d24; padding-left:10px; }
+.offer { border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr auto 72px; align-items:center; gap:12px; padding:15px 0; }
+.offer:first-of-type { margin-top:18px; }
+.offer:last-child { padding-bottom:0; }
+.offer a { padding:8px; gap:4px; }
+.offer small { font-size:11px; }
+@media(max-width:1100px) {
+  .hero { grid-template-columns:1fr 1.3fr; }
+  .compare { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:12px 24px; align-items:center; }
+  .compare :is(h2,label,.pick,small) { margin:0; }
+  .columns { grid-template-columns:1fr; }
+}
+@media(max-width:680px) {
+  .hero,.compare { display:flex; flex-direction:column; align-items:stretch; gap:16px; }
+  .hero > .photo { min-height:230px; }
+  .summary { padding:4px; }
+  .offer { grid-template-columns:1fr auto; }
+  .offer > div:nth-child(2) { grid-area:2/1; }
+  .offer > strong { text-align:right; }
+  .panel table { font-size:12px; }
+  .panel td,.panel th { padding:10px 4px; }
+  .detail h1 { font-size:30px; }
+}

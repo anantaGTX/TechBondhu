@@ -61,6 +61,8 @@ class MerchantOffer(BaseModel):
     price: float
     currency: str
     stock: str
+    stock_quantity: int | None = None
+    stock_checked_at: datetime | None = None
     last_checked_at: datetime | None = None
     price_history: list["PricePoint"] = Field(default_factory=list)
 

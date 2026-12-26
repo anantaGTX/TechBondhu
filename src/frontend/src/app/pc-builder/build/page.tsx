@@ -38,6 +38,8 @@ type ProductSummary = {
     price: number;
     currency: string;
     stock: string;
+    stock_checked_at: string | null;
+    stock_quantity: number | null;
   }>;
 };
 
@@ -81,7 +83,7 @@ async function loadProcessors(): Promise<ProcessorCatalogItem[]> {
       ),
       price: product.lowest_price,
       currency: product.currency,
-      offerCount: product.offers.filter((offer) => offer.stock === "in_stock").length,
+      offerCount: new Set(product.offers.filter((offer) => offer.stock === "in_stock").map((offer) => offer.merchant_name)).size,
       offers: product.offers,
       socket: product.socket ?? "Socket unknown",
       power: product.tdp_w === null ? "TDP unknown" : `${product.tdp_w}W`,

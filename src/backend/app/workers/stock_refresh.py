@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
 from typing import Any, cast
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
@@ -40,12 +40,27 @@ class StockParser(HTMLParser):
         super().__init__()
         self.host = host
         self.values: set[str] = set()
+        self.quantities: set[int] = set()
+        self.star_badge = False
         self.status_cell = False
         self.structured = False
         self.stock_list = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         fields = dict(attrs)
+        if self.host == "www.starcomputer.com.bd" and tag == "span":
+            self.star_badge = {
+                "rounded-full",
+                "font-black",
+                "uppercase",
+                "tracking-wider",
+            }.issubset((fields.get("class") or "").split())
+        if (
+            self.host == "computersource.com.bd"
+            and tag == "link"
+            and fields.get("itemprop") == "availability"
+        ):
+            self.record((fields.get("href") or "").rstrip("/").split("/")[-1])
         if tag == "script":
             self.structured = fields.get("type") == "application/ld+json"
         if tag == "li" and self.host in {
@@ -57,11 +72,16 @@ class StockParser(HTMLParser):
             "product:availability",
             "og:availability",
         ):
-            self.record(fields.get("content") or "")
+            value = fields.get("content") or ""
+            # Computer Source uses an undocumented numeric code here.
+            if self.host != "computersource.com.bd" or not value.isdecimal():
+                self.record(value)
         if tag == "td" and self.host == "www.startech.com.bd":
             self.status_cell = "product-status" in (fields.get("class") or "").split()
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "span":
+            self.star_badge = False
         if tag == "script":
             self.structured = False
         if tag == "li":
@@ -87,10 +107,27 @@ class StockParser(HTMLParser):
                     continue
                 offers = node.get("offers")
                 for offer in offers if isinstance(offers, list) else [offers]:
-                    if isinstance(offer, dict) and isinstance(
-                        offer.get("availability"), str
+                    if not isinstance(offer, dict):
+                        continue
+                    level = offer.get("inventoryLevel")
+                    if isinstance(level, dict) and level.get("unitCode") in (
+                        None,
+                        "C62",
+                        "H87",
+                        "EA",
                     ):
+                        value = str(level.get("value"))
+                        if value.isascii() and value.isdecimal() and len(value) <= 9:
+                            self.quantities.add(int(value))
+                    if isinstance(offer.get("availability"), str):
                         self.record(offer["availability"].rstrip("/").split("/")[-1])
+        if self.star_badge and data.strip().lower() in {
+            "in stock",
+            "out of stock",
+            "pre order",
+            "pre-order",
+        }:
+            self.record(data)
         if self.stock_list and data.strip() and data.strip() != "Stock:":
             self.record(data)
         if self.status_cell and data.strip():
@@ -106,11 +143,39 @@ class StockParser(HTMLParser):
             }.get(key, "unknown")
         )
 
+    def quantity(self) -> int | None:
+        if self.result() != "in_stock" or len(self.quantities) != 1:
+            return None
+        return next(iter(self.quantities)) or None
+
     def result(self) -> str:
+        if 0 in self.quantities and "in_stock" in self.values:
+            return "unknown"
         return next(iter(self.values)) if len(self.values) == 1 else "unknown"
 
 
-def check_shop(group: tuple[str, list[dict[str, Any]]]) -> list[tuple[str, str]]:
+def fetch_listing(
+    client: httpx.Client, rules: RobotFileParser, host: str, url: str
+) -> httpx.Response | None:
+    for _ in range(4):
+        target = urlsplit(url)
+        if (
+            target.scheme != "https"
+            or target.netloc != host
+            or not rules.can_fetch(AGENT, url)
+        ):
+            return None
+        time.sleep(max(2, int(rules.crawl_delay(AGENT) or 0)))
+        page = client.get(url)
+        if not page.has_redirect_location:
+            return page
+        url = urljoin(url, page.headers["location"])
+    return None
+
+
+def check_shop(
+    group: tuple[str, list[dict[str, Any]]],
+) -> list[tuple[str, str, int | None]]:
     host, rows = group
     results = []
     with httpx.Client(
@@ -129,11 +194,10 @@ def check_shop(group: tuple[str, list[dict[str, Any]]]) -> list[tuple[str, str]]
             return []
         for row in rows:
             url = row["product_url"]
-            if not rules.can_fetch(AGENT, url):
-                continue
-            time.sleep(max(2, int(rules.crawl_delay(AGENT) or 0)))
             try:
-                page = client.get(url)
+                page = fetch_listing(client, rules, host, url)
+                if page is None:
+                    continue
                 if page.status_code in (403, 429, 503):
                     break
                 if page.status_code != 200 or "text/html" not in page.headers.get(
@@ -145,7 +209,7 @@ def check_shop(group: tuple[str, list[dict[str, Any]]]) -> list[tuple[str, str]]
                 parser.close()
                 status = parser.result()
                 if status != "unknown":
-                    results.append((row["id"], status))
+                    results.append((row["id"], status, parser.quantity()))
             except (httpx.HTTPError, ValueError):
                 continue
     print(host, len(results), "verified of", len(rows), flush=True)
@@ -188,11 +252,17 @@ def refresh(apply: bool, exclude: list[str]) -> None:
     with ThreadPoolExecutor(max_workers=4) as pool:
         jobs = [pool.submit(check_shop, group) for group in shops.items()]
         for job in as_completed(jobs):
-            for listing_id, status in job.result():
+            for listing_id, status, quantity in job.result():
                 if apply:
                     (
                         db.table("merchant_listings")
-                        .update({"stock": status, "stock_checked_at": checked})
+                        .update(
+                            {
+                                "stock": status,
+                                "stock_checked_at": checked,
+                                "stock_quantity": quantity,
+                            }
+                        )
                         .eq("id", listing_id)
                         .eq("is_active", True)
                         .execute()

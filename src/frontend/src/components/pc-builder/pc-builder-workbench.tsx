@@ -60,6 +60,8 @@ export type ProcessorCatalogItem = {
     price: number;
     currency: string;
     stock: string;
+    stock_checked_at: string | null;
+    stock_quantity: number | null;
   }>;
   socket: string;
   power: string;
@@ -139,6 +141,8 @@ type ProcessorDetail = {
     price: number;
     currency: string;
     stock: string;
+    stock_checked_at: string | null;
+    stock_quantity: number | null;
     last_checked_at: string | null;
     price_history: Array<{
       price: number;
@@ -259,10 +263,8 @@ export function PcBuilderWorkbench({
     last_checked_at: null,
     price_history: [],
   })) ?? [];
-  const verifiedOffers = modalOffers.filter(
-    (offer) => offer.stock === "in_stock" || offer.stock === "out_of_stock",
-  );
-  const bestOffer = verifiedOffers.find((offer) => offer.stock === "in_stock");
+  const bestOffer = modalOffers.find((offer) => offer.stock === "in_stock");
+  const stockedStores = new Set(modalOffers.filter((offer) => offer.stock === "in_stock").map((offer) => offer.merchant_name)).size;
   const historyPoints = details?.offers
     .flatMap((offer) => offer.price_history.map((point) => ({
       ...point,
@@ -467,7 +469,7 @@ export function PcBuilderWorkbench({
                     <img src={processor.image} alt={`${processor.name} product`} />
                     <span className={styles.productDetails}>
                       <strong>{processor.name}</strong>
-                      <small>{processor.offerCount} in-stock {processor.offerCount === 1 ? "offer" : "offers"}</small>
+                      <small>{processor.offerCount ? `In stock at ${processor.offerCount} ${processor.offerCount === 1 ? "store" : "stores"}` : processor.offers.length && processor.offers.every((offer) => offer.stock === "out_of_stock") ? "Out of stock" : "No confirmed stock"}</small>
                       <span className={styles.specLine}>{processor.socket} · {processor.power}</span>
                       {(processor.cores !== null || processor.boostClock !== null) && (
                         <span className={styles.specLine}>
@@ -568,16 +570,27 @@ export function PcBuilderWorkbench({
                 </div>
 
                 <div className={styles.offerTable}>
-                  <div className={styles.offerHead}><span>Merchant</span><span>Availability</span><span>Total</span><span /></div>
-                  {verifiedOffers.map((offer) => (
+                  <div className={styles.stockSummary}>
+                    <strong>{stockedStores ? `In stock at ${stockedStores} ${stockedStores === 1 ? "store" : "stores"}` : "No confirmed stock"}</strong>
+                    <span>Unit counts appear only when a store publishes them. Times in Dhaka.</span>
+                  </div>
+                  <div className={styles.offerHead}><span>Merchant</span><span>Availability</span><span>Listed price</span><span /></div>
+                  {modalOffers.map((offer) => (
                     <div className={styles.offerRow} key={offer.id}>
-                      <strong>{offer.merchant_name}</strong>
-                      <span className={offer.stock === "in_stock" ? styles.inStock : styles.outOfStock}>{offer.stock === "in_stock" ? "In Stock" : "Out of Stock"}</span>
-                      <b>৳ {money.format(offer.price)}</b>
-                      {offer.stock === "in_stock" && <a href={offer.product_url} target="_blank" rel="noreferrer">Buy</a>}
+                      <strong>{offer.merchant_name}
+                        <small>{offer.stock_checked_at ? `Last verified ${new Date(offer.stock_checked_at).toLocaleString("en-GB", {
+                          timeZone: "Asia/Dhaka", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+                        })}` : "Never verified"}</small>
+                      </strong>
+                      <span className={offer.stock === "in_stock" ? styles.inStock : offer.stock === "out_of_stock" ? styles.outOfStock : styles.unverified}>
+                        {offer.stock === "in_stock" ? (offer.stock_quantity ? `${offer.stock_quantity} in stock` : "In stock")
+                          : offer.stock === "out_of_stock" ? "Out of stock" : offer.stock === "preorder" ? "Preorder" : "Unverified"}
+                      </span>
+                      <b>? {money.format(offer.price)}</b>
+                      <a href={offer.product_url} target="_blank" rel="noreferrer">{offer.stock === "in_stock" ? "Buy" : "Check"}</a>
                     </div>
                   ))}
-                  {!detailsLoading && verifiedOffers.length === 0 && <div className={styles.offerEmpty}>No shops have confirmed availability yet.</div>}
+                  {!detailsLoading && modalOffers.length === 0 && <div className={styles.offerEmpty}>No store listings available.</div>}
                   {detailsLoading && <div className={styles.offerEmpty}>Loading current offers…</div>}
                   {detailsError && <div className={styles.offerNotice}>Live details could not refresh; showing the latest catalog snapshot.</div>}
                 </div>

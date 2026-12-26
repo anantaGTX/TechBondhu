@@ -62,7 +62,12 @@ class ProductService:
                     product_url=offer["product_url"],
                     price=offer["price"],
                     currency=offer["currency"],
-                    stock=current_stock(offer),
+                    stock=(status := current_stock(offer)),
+                    stock_quantity=offer.get("stock_quantity")
+                    if status == "in_stock"
+                    else None,
+                    stock_checked_at=offer.get("stock_checked_at")
+                    or offer.get("last_checked_at"),
                     last_checked_at=offer.get("last_checked_at"),
                 )
                 for offer in priced_offers
@@ -128,7 +133,12 @@ class ProductService:
                 product_url=offer["product_url"],
                 price=offer["price"],
                 currency=offer["currency"],
-                stock=current_stock(offer),
+                stock=(status := current_stock(offer)),
+                stock_quantity=offer.get("stock_quantity")
+                if status == "in_stock"
+                else None,
+                stock_checked_at=offer.get("stock_checked_at")
+                or offer.get("last_checked_at"),
                 last_checked_at=offer.get("last_checked_at"),
                 price_history=sorted(
                     [

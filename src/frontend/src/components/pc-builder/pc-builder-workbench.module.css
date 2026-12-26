@@ -194,7 +194,10 @@
 .offerHead { min-height: 34px; padding: 0 10px; color: #8d929c; background: #17191e; font-size: 8px; text-transform: uppercase; }
 .offerRow { min-height: 54px; padding: 8px 10px; border-top: 1px solid var(--line); }
 .offerRow > strong { overflow: hidden; font-family: "Chakra Petch", sans-serif; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
-.offerRow > span { width: max-content; padding: 5px 7px; border-radius: 15px; font-size: 8px; text-transform: capitalize; }
+.offerRow > span { width: max-content; padding: 5px 7px; border-radius: 15px; font-size: 10px; text-transform: capitalize; }
+.stockSummary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 12px; padding: 12px 10px; font-size: 12px; }
+.stockSummary span, .offerRow small { display: block; font: 400 10px/1.5 sans-serif; color: var(--muted); white-space: normal; }
+.offerRow .unverified { color: #f0bd6a; background: rgba(240,189,106,.09); }
 .offerRow .inStock { color: var(--success); background: rgba(112,220,143,.11); }
 .offerRow .outOfStock { color: #ff9999; background: rgba(255,90,90,.13); }
 .offerRow > b { color: var(--success); font: 700 11px/1 "JetBrains Mono", monospace; text-align: right; white-space: nowrap; }
